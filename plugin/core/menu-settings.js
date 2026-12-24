@@ -162,4 +162,4 @@ function visibility({ store, modules, onVisibility }) {
 
 // ---------- About ----------
 
-const about = ({ version }) => section('About', `Switchboard by Gokurotto35. Version ${version}. A fan project, not endorsed by Riot Games.`);
+const about = ({ version }) => section('About', `Switchboard by Gokurotto35 and Claude. Version ${version}. A fan project, not endorsed by Riot Games.`);

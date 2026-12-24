@@ -1,7 +1,7 @@
 /**
  * @name Switchboard-BanBlocker
  * @version 1.0.0
- * @author Gokurotto35
+ * @author Gokurotto35 and Claude
  * @description Stops teammates from banning a champion: when a blocked teammate hovers a ban,
  * you hold (hover) that champion so the ban can't land on it, and get your own hover back after.
  */

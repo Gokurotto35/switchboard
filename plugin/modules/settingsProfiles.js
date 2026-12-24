@@ -1,7 +1,7 @@
 /**
  * @name Switchboard-SettingsProfiles
  * @version 1.0.0
- * @author Gokurotto35
+ * @author Gokurotto35 and Claude
  * @description Switches game settings (audio, interface, keybinds) by queue type and champion
  *              before each game, then puts your own settings back after it.
  *

@@ -1,7 +1,7 @@
 /**
  * @name Switchboard-AutoClaimer
  * @version 1.0.0
- * @author Gokurotto35
+ * @author Gokurotto35 and Claude
  * @description Claims free rewards as they become claimable; optionally forges keys, opens
  * chests and mystery loot, and buys 1 Blue Essence shop items. Never disenchants, never
  * spends RP, never makes a real reward choice for you.

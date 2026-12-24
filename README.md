@@ -67,7 +67,7 @@ You need Node.js 22 or newer, and Chrome or Edge for the simulations. There is n
 
 ## Credits
 
-Made by Gokurotto35 together with [Claude](https://claude.com), Anthropic's AI.
+Made by Gokurotto35, with [Claude](https://claude.com), Anthropic's AI, as co-author.
 
 ## Legal
 

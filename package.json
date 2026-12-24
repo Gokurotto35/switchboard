@@ -3,6 +3,7 @@
   "version": "0.4.0",
   "description": "A Pengu Loader plugin for the League of Legends client: builds, champ select, friends list and profile helpers in one menu",
   "author": "Gokurotto35",
+  "contributors": ["Claude (https://claude.com)"],
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },

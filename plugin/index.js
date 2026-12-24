@@ -1,7 +1,7 @@
 /**
  * @name Switchboard
  * @version 0.4.0
- * @author Gokurotto35
+ * @author Gokurotto35 and Claude
  * @description One menu for the League client: Builds & Meta, Settings Profiles and quality-of-life modules.
  */
 import { bindClientUi } from './core/client-ui.js';

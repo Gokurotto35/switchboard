@@ -1,6 +1,6 @@
 /**
  * @name Switchboard-Builds
- * @author Gokurotto35
+ * @author Gokurotto35 and Claude
  * @description Builds & Meta: op.gg runes, summoner spells and item sets applied in champ select,
  *              with a choice of Most played, Highest win rate or your own page.
  */
