@@ -65,6 +65,10 @@ You need Node.js 22 or newer, and Chrome or Edge for the simulations. There is n
 
 `plugin/core` is the hub itself: menu, settings, access to the client. `plugin/modules` holds one file per helper, with its rules in a file of their own next to it.
 
+## Credits
+
+Made by Gokurotto35 together with [Claude](https://claude.com), Anthropic's AI.
+
 ## Legal
 
 Switchboard is a fan project by Gokurotto35. Riot Games does not endorse it, and nothing in it speaks for them. League of Legends and Riot Games are trademarks of Riot Games, Inc.
