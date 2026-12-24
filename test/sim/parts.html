@@ -1,0 +1,31 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hub parts</title>
+<style>:root { --font-body: Arial; } body { margin: 0; min-height: 100vh; background: #0b1622; font-family: serif; } #box { width: 460px; padding: 20px; font-family: var(--font-body); }</style>
+<div id="box"></div>
+<script type="module">
+  import { applyTheme } from '/plugin/modules/theme.js';
+  import { bindClientUi, closeWindow, onElement, openMenu } from '/plugin/core/client-ui.js';
+  import { createNumberRow, createSearchRow, createSelectRow, createToggleRow, keyChoice } from '/plugin/core/settings-ui.js';
+  import { toast } from '/plugin/core/toast.js';
+  import { createContextMenu, createWindows } from './client-windows.js';
+  applyTheme(document, {});
+  const got = [];
+  const box = document.getElementById('box');
+  box.append(
+    createToggleRow('Auto-apply runes', false, (v) => got.push(['toggle', v])),
+    createSelectRow('Rank range', [{ value: 10, label: 'Emerald+' }, { value: 20, label: 'Diamond+' }], 20, (v) => got.push(['select', v])),
+    createNumberRow('Accept delay (seconds)', 2, { min: 0, max: 10, step: 0.5 }, (v) => got.push(['number', v])),
+  );
+  // Names to find; an answer can be held back: window.sim.slow['ah'] = a promise to wait for.
+  const names = ['Annie', 'Ahri', 'Ashe', 'Aatrox', 'Akali', 'Amumu', 'Anivia', 'Azir', 'Lux'].map((name, id) => ({ id, name, note: id ? '' : 'not owned', picture: '/x.png' }));
+  const slow = {};
+  const find = async (query) => { await slow[query]; return names.filter(({ name }) => name.toLowerCase().includes(query.toLowerCase())).slice(0, 8); };
+  const search = createSearchRow('Champion', { value: 'Lux', find, onChoose: (item) => got.push(['chosen', item.name]), onClear: () => got.push(['cleared']) });
+  window.addEventListener('keydown', (event) => { if (!keyChoice.press(event) && event.key === 'Escape') got.push(['escape reached the menu']); }, true); // as the menu does
+  const windows = createWindows();
+  const menu = createContextMenu();
+  const beforeTheClient = [closeWindow(document.body), openMenu(new MouseEvent('contextmenu'), [])]; // the client's windows and its menu are not there yet
+  bindClientUi({ whenReady: async (name) => (name === 'rcp-fe-lol-uikit' ? { getModalManager: () => windows, getContextMenuManager: () => menu } : new Promise(() => {})) });
+  window.sim = { got, toast, slow, search, onElement, closeWindow, openMenu, windows, menu, beforeTheClient };
+</script>

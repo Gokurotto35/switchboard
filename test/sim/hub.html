@@ -1,0 +1,54 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>The real hub</title>
+<style>body { margin: 0; height: 100vh; overflow: hidden; font-family: Arial, sans-serif; background: linear-gradient(160deg, #0a1e2c, #050a12 70%); }</style>
+<script type="module">
+  import { createContextMenu, createWindows } from './client-windows.js';
+  import { createClientPage } from './client-page.js';
+  import { createSocialPage } from './social-page.js';
+  // Starts plugin/index.js the way Pengu does, with a made-up client behind it.
+  // Other saved data can be given in the address: hub.html#<json>, or #null for a new install.
+  const START = location.hash ? JSON.parse(decodeURIComponent(location.hash.slice(1))) : {
+    schemaVersion: 1,
+    core: { hotkeyObj: { ctrlKey: false, shiftKey: false, altKey: true, metaKey: false, code: 'F1', display: 'Alt + F1' }, hiddenModules: ['clientWindowTweaks', 'balanceTooltip'], disabledModules: ['clientWindowTweaks', 'arenaGod'], appearance: { accent: '#9b5de5', background: 'void', transparency: 10, size: 'normal' }, review20261220: true },
+    builds: { enabled: true, tier: 'emerald_plus', autoLockIn: true },
+    banGuard: { enabled: true },
+    autoClaimer: { enabled: true, log: [{ at: 1766200000000, text: 'claimed 1 reward' }] },
+    settingsProfiles: { enabled: true, profiles: { Ranked: { groups: ['audio'], data: { game: { Volume: { MasterVolume: 0.4 } }, input: {} }, savedAt: 1766200000000 } }, rules: { ranked: 'Ranked', normal: '', fun: '' }, champs: {} },
+    autoAccept: { enabled: true, delay: 2 },
+    socialPanelTweaks: { enabled: true, collapseMethod: 'slide' },
+    customOnlineStatus: { enabled: false, status: 'away', statusMsg: 'brb' },
+    gameAnalysisPopup: { enabled: true },
+  };
+  const ds = {
+    has: (k) => sessionStorage.getItem(k) !== null,
+    get: (k, fallback) => JSON.parse(sessionStorage.getItem(k)) ?? fallback,
+    set: (k, v) => sessionStorage.setItem(k, JSON.stringify(v)),
+    remove: (k) => sessionStorage.removeItem(k),
+  };
+  if (START && !ds.has('Switchboard-Store')) ds.set('Switchboard-Store', START);
+  window.DataStore = ds;
+
+  const windows = createWindows();
+  const menu = createContextMenu();
+  const live = [];
+  const hooks = []; // client parts the hub asked to change: none
+  const context = {
+    rcp: { preInit(name) { hooks.push(name); }, postInit(name) { hooks.push(name); }, whenReady: (name) => (name === 'rcp-fe-lol-uikit' ? Promise.resolve({ getModalManager: () => windows, getContextMenuManager: () => menu }) : new Promise(() => {})) },
+    socket: {
+      observe(uri, listener) { live.push([uri, listener]); return { disconnect() { const i = live.findIndex(([, l]) => l === listener); if (i >= 0) live.splice(i, 1); } }; },
+      disconnect() {},
+    },
+  };
+  const hub = await import('/plugin/index.js');
+  window.sim = {
+    hub, START, hooks, windows, menu, createClientPage, createSocialPage,
+    live: () => live.map(([uri]) => uri),
+    saved: () => ds.get('Switchboard-Store'),
+    /** An event from the client. Who observes /a/b also hears about /a/b/c. */
+    emit: (uri, data, eventType = 'Update') => live.filter(([observed]) => `${uri}/`.startsWith(`${observed}/`)).forEach(([, listener]) => setTimeout(() => listener({ uri, data, eventType }), 0)),
+  };
+  await hub.init(context);
+  await hub.load();
+  sim.ready = true;
+</script>

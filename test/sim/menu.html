@@ -1,0 +1,75 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Hub menu</title>
+<style>
+  body { margin: 0; height: 100vh; overflow: hidden; font-family: Arial, sans-serif; background: radial-gradient(60% 80% at 70% 20%, #1d4a5a, transparent), linear-gradient(160deg, #0a1e2c, #050a12 70%); }
+  #client { position: absolute; inset: 0; padding: 40px; color: #7a8a96; }
+</style>
+<div id="client"><p>the client</p><input id="client-chat" placeholder="client chat"></div>
+<script type="module">
+  import { createStore } from '/plugin/core/store.js';
+  import { createRegistry } from '/plugin/core/registry.js';
+  import { createToggleRow } from '/plugin/core/settings-ui.js';
+  import { debug } from '/plugin/core/debug.js';
+  import { applyTheme } from '/plugin/modules/theme.js';
+  import { createMenu } from '/plugin/core/menu.js';
+
+  // Pengu's DataStore; survives a reload like the real one.
+  const START = {
+    core: { hiddenModules: ['quiet'], disabledModules: ['arenaGod'], appearance: { accent: '#c8aa6e', background: 'navy', transparency: 25, size: 'normal' } },
+    autoClaimer: { openChests: true },
+  };
+  const ds = {
+    has: (k) => sessionStorage.getItem(k) !== null,
+    get: (k) => JSON.parse(sessionStorage.getItem(k)) ?? undefined,
+    set: (k, v) => sessionStorage.setItem(k, JSON.stringify(v)),
+    remove: (k) => sessionStorage.removeItem(k),
+  };
+  if (!ds.has('Switchboard-Store')) ds.set('Switchboard-Store', START);
+
+  const got = [];
+  const seen = (id) => (v) => got.push([id, v]);
+  const store = createStore(ds);
+  const registry = createRegistry({ store, debug });
+  const toggle = (id, label, value, extra) => ({ type: 'toggle', id, label, value, onChange: seen(id), ...extra });
+  registry.register({ id: 'autoClaimer', name: 'Auto Claimer', description: 'Claims free rewards as soon as they are ready. Never disenchants and never spends RP.', settings: [
+    toggle('enabled', 'Enable Auto Claimer', false, { primary: true }), toggle('openChests', 'Open chests (uses keys)', true),
+  ] });
+  registry.register({ id: 'builds', name: 'Builds & Meta', description: 'Runes, summoner spells and item sets in champ select.', settings: [
+    toggle('buildsOn', 'Enable Builds & Meta', true),
+    { type: 'custom', render(row) {
+      const box = document.createElement('div');
+      box.style.cssText = 'display:flex;flex-direction:column;gap:8px;width:100%';
+      box.append(createToggleRow('Auto-apply runes', true, seen('runes')), createToggleRow('Auto lock-in after applying', false, seen('lock')));
+      row.appendChild(box);
+    } },
+  ] });
+  registry.register({ id: 'status', name: 'Custom Online Status', description: 'Choose how friends see you.', settings: [
+    { type: 'select', id: 'availability', value: 'away', options: [{ value: 'chat', label: 'Online' }, { value: 'away', label: 'Away' }], onChange: seen('availability') },
+    { type: 'textarea', id: 'message', placeholder: 'Your status message', value: 'hello', onChange: seen('message') },
+    { type: 'custom', render(row) { row.innerHTML = '<span class="mine">Left</span><button class="mine-btn">Right</button>'; } },
+  ] });
+  registry.register({ id: 'broken', name: 'Broken Page', settings: [
+    toggle('brokenOn', 'Still here', false), { type: 'custom', render() { throw new Error('render went wrong'); } }, toggle('after', 'After it', false),
+  ] });
+  registry.register({ id: 'quiet', name: 'Quiet One', settings: [toggle('q', 'Quiet', true)] });
+  registry.register({ id: 'newcomer', name: 'Newcomer', settings: [] });
+  let drawn = 0;
+  registry.register({ id: 'form', name: 'Form Page', settings: [{ type: 'custom', render(row) { drawn += 1; row.innerHTML = `<input class="draft" placeholder="Name"><span class="drawn">drawn ${drawn}</span>`; } }] });
+
+  // What the client itself hears from the keyboard.
+  const clientKeys = [];
+  document.addEventListener('keydown', (e) => clientKeys.push(e.key));
+  const copied = [];
+  Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (text) => { copied.push(text); } } });
+
+  applyTheme(document, store.get('core', 'appearance'));
+  const menu = createMenu({
+    registry,
+    store,
+    version: '9.9.9',
+    groups: [{ title: 'Champ select', ids: ['builds', 'arenaGod'] }, { title: 'After the game', ids: ['autoClaimer'] }, { title: 'Client & profile', ids: ['status', 'broken', 'quiet', 'form'] }],
+    modules: [['builds', 'Builds & Meta'], ['arenaGod', 'Arena God Tracker'], ['autoClaimer', 'Auto Claimer'], ['status', 'Custom Online Status'], ['broken', 'Broken Page'], ['quiet', 'Quiet One'], ['form', 'Form Page'], ['newcomer', 'Newcomer']].map(([id, name]) => ({ id, name })),
+  });
+  window.sim = { menu, store, got, clientKeys, copied, saved: () => ds.get('Switchboard-Store') };
+</script>
