@@ -1,12 +1,13 @@
 /**
  * @name Switchboard
- * @version 0.4.0
+ * @version 0.4.1
  * @author Gokurotto35 and Claude
  * @description One menu for the League client: Builds & Meta, Settings Profiles and quality-of-life modules.
  */
 import { bindClientUi } from './core/client-ui.js';
 import { debug } from './core/debug.js';
 import { waitForGameData } from './core/game-data.js';
+import { createHint, noteNewInstall } from './core/hint.js';
 import { lcu } from './core/lcu.js';
 import { createMenu } from './core/menu.js';
 import { createRegistry } from './core/registry.js';
@@ -26,7 +27,7 @@ import * as profileLook from './modules/profileLook.js';
 import * as settingsProfiles from './modules/settingsProfiles.js';
 import * as socialPanel from './modules/socialPanel.js';
 
-export const VERSION = '0.4.0';
+export const VERSION = '0.4.1';
 
 /** The menu's sections, in order. */
 export const GROUPS = ['Champ select', 'Lobby & queue', 'After the game', 'Client & profile'];
@@ -49,10 +50,12 @@ export const MODULES = [
 
 const managed = MODULES.map(({ id, module }) => [id, module]);
 const registry = createRegistry({ store, debug });
+const hint = createHint({ store, open: () => menu.show() });
 let menu = null;
 
 /** Pengu calls this first, before the client builds its own screens. */
 export async function init(context) {
+  noteNewInstall(store);
   debug.setEnabled(store.get('core', 'debugLogs', false));
   lcu.bind(context.socket);
   bindClientUi(context.rcp);
@@ -74,8 +77,10 @@ export async function load() {
     groups: GROUPS.map((title) => ({ title, ids: MODULES.filter((m) => m.group === title).map((m) => m.id) })),
     modules: MODULES,
     version: VERSION,
+    onShow: hint.done,
   });
   if (!await waitForGameData()) debug.warn('the client still has no game data, starting without it');
+  hint.show();
   await registry.run('load', managed);
 }
 

@@ -121,6 +121,37 @@ const failedStarts = await runChecks([
     assert.equal(await hub.isOpen(), false);
     await hub.close();
   }],
+  ['a new install says how to open the menu, at every start until it was opened once', async () => {
+    const hub = await openHub(null);
+    const hint = () => hub.eval(() => [...document.querySelectorAll('.ah-toast')].map((e) => e.textContent));
+    try {
+      await hub.ready();
+      await hub.until(() => document.querySelector('.ah-toast'));
+      assert.deepEqual(await hint(), ['Press Alt+F1 or click here to open Switchboard.']);
+      await hub.wait(300); // it has slid in
+      const [left, right, top, width, height] = await hub.eval(() => { const r = document.querySelector('.ah-toast').getBoundingClientRect(); return [r.left, r.right, r.top, innerWidth, innerHeight]; });
+      assert.ok(top > height * 0.8 && Math.abs(left - (width - right)) < 2, 'at the bottom in the middle: top left is where the client has its PLAY button');
+      await hub.click('.ah-toast', 'click here');
+      assert.equal(await hub.isOpen(), true, 'a click opens it');
+      await hub.until(() => !document.querySelector('.ah-toast'));
+      assert.equal('newHere' in ((await hub.saved()).core || {}), false);
+    } finally { await hub.close(); }
+    const known = await openHub({ core: { newHere: true, hotkeyObj: { ctrlKey: true, code: 'KeyM', display: 'Ctrl+M' } } });
+    try { // it was not opened the first time, and the shortcut is another one
+      await known.ready();
+      await known.until(() => document.querySelector('.ah-toast'));
+      assert.match(await known.eval(() => document.querySelector('.ah-toast').textContent), /Press Ctrl\+M or/);
+      await known.key('m', ['Control']);
+      assert.equal(await known.isOpen(), true);
+      await known.until(() => !document.querySelector('.ah-toast'));
+    } finally { await known.close(); }
+    const old = await openHub({ builds: { enabled: true } });
+    try { // somebody who has used the hub before
+      await old.ready();
+      await old.wait(300);
+      assert.equal(await old.eval(() => document.querySelectorAll('.ah-toast').length), 0);
+    } finally { await old.close(); }
+  }],
   ['a new install: no saved data, opens with Alt+F1, every module listed', async () => {
     const hub = await openHub(null);
     await hub.ready();

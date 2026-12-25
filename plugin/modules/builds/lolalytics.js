@@ -10,6 +10,8 @@ export const STYLE_BY_INDEX = [8000, 8100, 8200, 8400, 8300]; // Precision, Domi
 const TTL_MS = 30 * 60 * 1000;
 const DOWN_MS = 60 * 1000;
 const TIMEOUT_MS = 6000;
+const AGAIN_MS = 500;
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 const SITUATIONAL_MAX = 6;
 
 const LANE = { top: 'top', jungle: 'jungle', mid: 'middle', adc: 'bottom', support: 'support' };
@@ -74,19 +76,30 @@ export function toChampion(b) {
   };
 }
 
-export function createLolalyticsClient({ fetch, now = Date.now, base = BRIDGE }) {
+export function createLolalyticsClient({ fetch, now = Date.now, base = BRIDGE, wait = sleep }) {
   const cache = new Map();
   const inflight = new Map();
 
-  async function get(url) {
+  async function ask(url) {
     const ctl = typeof AbortController === 'function' ? new AbortController() : null;
     const timer = ctl ? setTimeout(() => ctl.abort(), TIMEOUT_MS) : null;
     try {
       const res = await fetch(url, ctl ? { signal: ctl.signal } : undefined);
-      if (!res.ok) throw new Error(`bridge answered ${res.status}`);
+      if (!res.ok) throw Object.assign(new Error(`bridge answered ${res.status}`), { status: res.status });
       return await res.json();
     } finally {
       if (timer) clearTimeout(timer);
+    }
+  }
+
+  /** One failed answer may be a hiccup of the site: it gets a second try. */
+  async function get(url) {
+    try {
+      return await ask(url);
+    } catch (e) {
+      if (!(e.status >= 500)) throw e; // no bridge at all, or a wrong question
+      await wait(AGAIN_MS);
+      return ask(url);
     }
   }
 
@@ -162,15 +175,19 @@ export function mergeLanes(byLane) {
 
 export function createBuildSource({ lolalytics, opgg, feed = null, now = Date.now, prefer = () => 'lolalytics', log = () => {} }) {
   let downUntil = 0;
+  let misses = 0; // pages in a row without an answer
 
   async function tryLolalytics(args) {
     if (prefer() === 'opgg' || now() < downUntil) return null;
     try {
       const r = await lolalytics.champion(args);
+      misses = 0;
       return { ...r, source: 'Lolalytics' };
     } catch (e) {
-      log('Lolalytics bridge unavailable, using op.gg', e);
-      downUntil = now() + DOWN_MS;
+      log('No answer from Lolalytics, using op.gg', e);
+      misses += 1;
+      // One page that fails says nothing about the next champion. No bridge, or two pages in a row, does.
+      if (!e.status || misses > 1) downUntil = now() + DOWN_MS;
       return null;
     }
   }

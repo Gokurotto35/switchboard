@@ -17,8 +17,9 @@ const isOpen = () => Boolean(document.querySelector('#ah-menu:not([hidden])'));
  * @param registry the hub's modules (registry.js)
  * @param groups   [{ title, ids }] in menu order
  * @param modules  [{ id, name }] of every module, also the ones that are switched off
+ * @param onShow   called each time the menu opens
  */
-export function createMenu({ registry, store, groups, modules, version }) {
+export function createMenu({ registry, store, groups, modules, version, onShow = () => {} }) {
   let view = null; // { root, search, list, body, page }: built the first time the menu opens
   let tab = null; // the page shown last; the menu opens there again
   const typedIn = new Map(); // tab → its page, once someone typed into it: it stays as they left it
@@ -174,6 +175,7 @@ export function createMenu({ registry, store, groups, modules, version }) {
     const known = tab === SETTINGS || visible().some((m) => m.id === tab);
     openTab(known ? tab : view.list.querySelector('.ah-m-tab')?.dataset.id || SETTINGS);
     view.search.focus();
+    onShow();
     setTimeout(() => { if (isOpen() && !view.root.contains(document.activeElement)) view.search.focus(); }, 0); // in case the client took it
   }
 

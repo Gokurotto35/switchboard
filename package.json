@@ -1,6 +1,6 @@
 {
   "name": "switchboard",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "A Pengu Loader plugin for the League of Legends client: builds, champ select, friends list and profile helpers in one menu",
   "author": "Gokurotto35",
   "contributors": ["Claude (https://claude.com)"],
@@ -12,6 +12,7 @@
     "sim": "node test/sim/run-parts.mjs && node test/sim/run-menu.mjs && node test/sim/run-hub.mjs && node test/sim/run-modules.mjs && node test/sim/run-client-modules.mjs",
     "routes": "node scripts/gen-routes.mjs",
     "picture": "node test/sim/menu-picture.mjs docs/menu.png",
-    "deploy": "node scripts/deploy-plugin.mjs"
+    "deploy": "node scripts/deploy-plugin.mjs",
+    "pack": "node scripts/pack.mjs"
   }
 }

@@ -38,11 +38,12 @@ Builds & Meta and Penalty UI Suppression are on from the start. Everything else 
 ## Install
 
 1. Install [Pengu Loader](https://github.com/PenguLoader/PenguLoader).
-2. Download this repository (**Code → Download ZIP**) and unzip it.
-3. Copy the folder `plugin` into Pengu Loader's `plugins` folder and rename it to `switchboard`.
-4. Restart the League client and press **Alt+F1**.
+2. Download the ZIP of the [latest release](../../releases/latest), unzip it and move the folder `switchboard` into Pengu Loader's `plugins` folder.
+3. Restart the League client and press **Alt+F1**.
 
-Builds & Meta works right away with data from op.gg. If you want the full builds from Lolalytics, matchups included, install [Node.js](https://nodejs.org) and run `bridge/install-bridge.cmd`. It is a small helper on your own PC that starts with Windows; `bridge/uninstall-bridge.cmd` removes it again.
+To update, replace that folder with the new one. Your settings stay.
+
+Builds & Meta works right away with data from op.gg. If you want the full builds from Lolalytics, matchups included, install [Node.js](https://nodejs.org) and run `install-bridge.cmd` in the folder `switchboard/bridge`. It puts a small helper on your PC that starts with Windows; `uninstall-bridge.cmd` removes it again.
 
 ## Good to know
 
@@ -60,6 +61,7 @@ You need Node.js 22 or newer, and Chrome or Edge for the simulations. There is n
 | `npm test` | Tests the rules of every module |
 | `npm run sim` | Runs the real hub in a headless browser with a made-up League client |
 | `npm run deploy` | Copies the plugin into Pengu Loader (`PENGU_DIR` if it is not in Program Files) |
+| `npm run pack` | Makes the ZIP of a release |
 | `npm run routes` | Updates the list for the self-test after a change |
 | `npm run picture` | Takes the picture of the menu at the top of this page |
 

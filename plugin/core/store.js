@@ -48,6 +48,8 @@ export function createStore(dataStore) {
       delete load()[module];
       save();
     },
+    /** Nothing saved at all: a new install. */
+    isEmpty: () => Object.keys(load()).length === 0,
     /** A copy of everything, for "Copy settings". */
     all: () => JSON.parse(JSON.stringify(load())),
     /** Swaps everything for `next`, for "Import settings". */

@@ -110,7 +110,13 @@ async function applyForMatch(reason) {
     }
 }
 
-async function restoreBackup(reason) {
+let restoring = null; // a game ends in several steps within a second, and the client needs longer to take the settings
+function restoreBackup(reason) {
+    if (!restoring) restoring = putBack(reason).finally(() => { restoring = null; });
+    return restoring;
+}
+
+async function putBack(reason) {
     const pending = S.get('backup', null);
     if (!pending || !S.get('restoreAfter', true)) { if (pending && !S.get('restoreAfter', true)) S.set('backup', null); return; }
     try {
